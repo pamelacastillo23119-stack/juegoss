@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Memorama con Volteo</title>
+
+<style>
+  body {
+    background: #222;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+  }
+
+  #tablero {
+    width: 420px;
+    margin: auto;
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(4, 100px);
+    gap: 10px;
+  }
+
+  .tarjeta {
+    width: 100px;
+    height: 100px;
+    perspective: 600px; /* Necesario para efecto 3D */
+    cursor: pointer;
+  }
+
+  .cara {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    position: absolute;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    transition: transform .6s;
+  }
+
+  .frente {
+    background: #555;
+  }
+
+  .atras {
+    background: #00bcd4;
+    transform: rotateY(180deg);
+    color: white;
+  }
+
+  .volteada .frente {
+    transform: rotateY(180deg);
+  }
+
+  .volteada .atras {
+    transform: rotateY(0deg);
+  }
+
+  .acertada {
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<h1>Memorama con Volteo</h1>
+<p>Haz clic en dos tarjetas para encontrar las parejas.</p>
+
+<div id="tablero"></div>
+
+<script>
+  const tablero = document.getElementById("tablero");
+
+  const valores = ["🍎","🍎","⭐","⭐","🐶","🐶","🚗","🚗"];
+  valores.sort(() => Math.random() - 0.5);
+
+  valores.forEach(valor => {
+    const tarjeta = document.createElement("div");
+    tarjeta.classList.add("tarjeta");
+
+    tarjeta.innerHTML = `
+      <div class="cara frente"></div>
+      <div class="cara atras">${valor}</div>
+    `;
+
+    tarjeta.dataset.valor = valor;
+    tablero.appendChild(tarjeta);
+  });
+
+  let primera = null;
+  let segunda = null;
+  let bloqueo = false;
+
+  tablero.addEventListener("click", e => {
+    const t = e.target.closest(".tarjeta");
+    if (!t || bloqueo) return;
+    if (t.classList.contains("volteada")) return;
+
+    t.classList.add("volteada");
+
+    if (!primera) {
+      primera = t;
+    } else {
+      segunda = t;
+      bloqueo = true;
+
+      if (primera.dataset.valor === segunda.dataset.valor) {
+
+        primera.classList.add("acertada");
+        segunda.classList.add("acertada");
+
+        primera = null;
+        segunda = null;
+        bloqueo = false;
+
+      } else {
+        // ERROR → se voltean de nuevo (flip)
+        setTimeout(() => {
+          primera.classList.remove("volteada");
+          segunda.classList.remove("volteada");
+          
+          primera = null;
+          segunda = null;
+          bloqueo = false;
+        }, 900);
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
